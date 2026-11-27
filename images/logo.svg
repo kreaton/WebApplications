@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Web Applications logo: a gold wire globe with a white W laid over it, on the masthead's navy. -->
+  <defs>
+    <!-- In user space, so the W's halo below is painted with exactly the background behind it. -->
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="512">
+      <stop offset="0" stop-color="#22385c"/>
+      <stop offset="1" stop-color="#10192b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="#c9a227" stroke-width="12" stroke-linecap="round">
+    <circle cx="256" cy="256" r="180"/>
+    <ellipse cx="256" cy="256" rx="78" ry="180"/>
+    <path d="M256 76v360"/>
+    <path d="M76 256h360"/>
+    <path d="M104 164q152 36 304 0"/>
+    <path d="M104 348q152 -36 304 0"/>
+  </g>
+  <!-- The W: a halo in the background's own gradient keeps it clear of the globe's lines. -->
+  <g fill="none" stroke-linejoin="miter" stroke-miterlimit="8" stroke-linecap="square">
+    <polyline points="118,176 186,352 256,212 326,352 394,176" stroke="url(#bg)" stroke-width="76"/>
+    <polyline points="118,176 186,352 256,212 326,352 394,176" stroke="#ffffff" stroke-width="40"/>
+  </g>
+</svg>

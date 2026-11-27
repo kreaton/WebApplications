@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web Applications</title>
+  <meta name="description" content="Small web apps that run entirely in the browser: language trainers, conjugation tables, music, navigation, electricity prices, puzzles and games for children." />
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fff8ee;
+      --bg-dots: #f3e3c9;
+      --surface: #ffffff;
+      --ink: #2b2340;
+      --ink-soft: #625a78;
+      --line: #eadfcd;
+      --shadow: 0 2px 0 rgba(43, 35, 64, .06), 0 12px 28px -14px rgba(43, 35, 64, .28);
+      --c1: #ff6b6b; --c2: #4dabf7; --c3: #51cf66; --c4: #fcc419; --c5: #b197fc; --c6: #ff922b;
+      --tag-bg: #f6efe3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1c1a26; --bg-dots: #2a2738; --surface: #262334; --ink: #f4efe6; --ink-soft: #b6aec8;
+        --line: #3a3550; --shadow: 0 12px 28px -14px rgba(0, 0, 0, .7); --tag-bg: #322e44;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #1c1a26; --bg-dots: #2a2738; --surface: #262334; --ink: #f4efe6; --ink-soft: #b6aec8;
+      --line: #3a3550; --shadow: 0 12px 28px -14px rgba(0, 0, 0, .7); --tag-bg: #322e44;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: "Nunito", system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dots) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* Masthead: a dark, quiet band with a fine grid, the same in light and dark mode. */
+    .masthead {
+      color: #eef1f6; margin-bottom: 28px;
+      background-color: #152238;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px),
+        linear-gradient(160deg, #1d3050 0%, #152238 55%, #10192b 100%);
+      background-size: 28px 28px, 28px 28px, auto;
+      border-bottom: 4px solid #c9a227;
+    }
+    .mast { padding: 64px 16px 44px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+    .brand img { width: 60px; height: 60px; flex: none; border-radius: 14px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 8px 20px -10px rgba(0, 0, 0, .8); }
+    .brand .kicker { margin: 0; }
+    .kicker {
+      margin: 0 0 14px; font-size: .8rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: #c9a227;
+    }
+    h1 {
+      font: 600 clamp(2.3rem, 6vw, 3.8rem)/1.05 "Source Serif 4", Georgia, serif;
+      margin: 0 0 16px; letter-spacing: -.015em; color: #fff;
+    }
+    .lead { margin: 0; max-width: 42rem; color: #c3cbd8; font-size: 1.12rem; }
+    .facts {
+      display: flex; flex-wrap: wrap; gap: 10px 28px; list-style: none; padding: 0; margin: 28px 0 0;
+      font-size: .92rem; color: #c3cbd8;
+    }
+    .facts li { display: flex; align-items: baseline; gap: 8px; }
+    .facts li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #c9a227; flex: none; transform: translateY(-2px); }
+    .facts strong { color: #fff; }
+    .guide-link {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; padding: 11px 18px;
+      border: 1px solid rgba(255, 255, 255, .28); border-radius: 10px; color: #fff; text-decoration: none;
+      font-weight: 700; background: rgba(255, 255, 255, .06); transition: background .15s ease, border-color .15s ease;
+    }
+    .guide-link:hover, .guide-link:focus-visible { background: rgba(255, 255, 255, .14); border-color: #c9a227; }
+    .guide-link:focus-visible { outline: 3px solid #c9a227; outline-offset: 3px; }
+    .guide-link svg { width: 18px; height: 18px; flex: none; }
+
+    .grid {
+      display: grid; gap: 22px; padding: 20px 0 48px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    }
+    .card {
+      --accent: var(--c1);
+      position: relative; display: flex; flex-direction: column;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+      padding: 22px; box-shadow: var(--shadow); color: inherit; text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 8px;
+      border-radius: 26px 26px 0 0; background: var(--accent);
+    }
+    .card:hover, .card:focus-visible { transform: translateY(-4px) rotate(-.4deg); }
+    .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .card:hover .icon { transform: rotate(-6deg) scale(1.05); }
+
+    .top { display: flex; align-items: center; gap: 16px; margin: 6px 0 14px; }
+    .icon {
+      width: 88px; height: 88px; flex: none; border-radius: 22px; object-fit: cover;
+      box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4); transition: transform .2s ease;
+      background: var(--tag-bg);
+    }
+    h2 { font: 600 1.55rem/1.15 "Fredoka", sans-serif; margin: 0; }
+    .orig { display: block; font-size: .85rem; color: var(--ink-soft); margin-top: 2px; }
+    .card p { margin: 0 0 16px; flex: 1; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; padding: 0; list-style: none; }
+    .tags li {
+      font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--tag-bg); color: var(--ink-soft);
+    }
+    .play {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+      font: 600 1.05rem/1 "Fredoka", sans-serif; color: #fff; background: var(--accent);
+      padding: 12px 20px; border-radius: 999px;
+    }
+    .play span { transition: transform .18s ease; }
+    .card:hover .play span { transform: translateX(4px); }
+
+    .c1 { --accent: var(--c1); } .c2 { --accent: var(--c2); } .c3 { --accent: #2f9e44; }
+    .c4 { --accent: #e67700; } .c5 { --accent: #7950f2; } .c6 { --accent: #e8590c; }
+    .c7 { --accent: #1c7ed6; } .c8 { --accent: #e64980; } .c9 { --accent: #e03131; }
+    .c10 { --accent: #ae3ec9; } .c11 { --accent: #0c8599; } .c12 { --accent: #c8102e; }
+    .c13 { --accent: #1d7a4b; } .c14 { --accent: #3b5bdb; }
+
+    /* A card with a second link (a video): the title link stretches over the whole card,
+       and the video link sits above it. */
+    .card.multi .main-link { color: inherit; text-decoration: none; }
+    .card.multi .main-link::after { content: ""; position: absolute; inset: 0; border-radius: 26px; }
+    .card.multi .main-link:focus-visible { outline: none; }
+    .card.multi:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .card.multi:hover { transform: translateY(-4px) rotate(-.4deg); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .video {
+      position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
+      font-weight: 700; color: var(--accent); text-decoration: none; padding: 8px 2px;
+    }
+    .video:hover, .video:focus-visible { text-decoration: underline; }
+    .video svg { width: 22px; height: 22px; color: #e03131; }
+
+    /* The children's games are a collection of their own: give the card a little extra lift */
+    .card.collection { border-width: 2px; border-color: var(--accent); }
+
+    .hint {
+      display: flex; align-items: flex-start; gap: 12px; max-width: 42rem; margin: 22px 0 0;
+      padding: 14px 16px; text-align: left; background: rgba(255, 255, 255, .08); color: #e3e8f0;
+      border: 1px solid rgba(255, 255, 255, .18); border-left: 4px solid #c9a227; border-radius: 10px;
+    }
+    .hint[hidden] { display: none; }
+    .hint p { margin: 0; flex: 1; }
+    .hint a { color: #fff; }
+    .hint svg { width: 1.1em; height: 1.1em; vertical-align: -.15em; color: #c9a227; }
+    .hint button {
+      flex: none; border: 0; background: none; color: #c3cbd8; font-size: 1.4rem;
+      line-height: 1; padding: 2px 4px; cursor: pointer;
+    }
+
+    footer { text-align: center; color: var(--ink-soft); font-size: .9rem; padding: 0 0 40px; }
+    footer p { margin: 4px 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .icon, .play span { transition: none; }
+      .card:hover, .card:focus-visible, .card:hover .icon { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap mast">
+      <div class="brand">
+        <img src="images/logo.svg" alt="" width="60" height="60" />
+        <p class="kicker">Per Hejndorf · Browser applications</p>
+      </div>
+      <h1>Web Applications</h1>
+      <p class="lead">Small, focused tools that run entirely in your browser: language trainers and verb tables, music, navigation at sea and on land, Danish electricity prices, puzzles – and a collection of games for children.</p>
+      <ul class="facts">
+        <li><strong>19</strong> applications</li>
+        <li><strong>14</strong> children's games</li>
+        <li>No server, no sign-up</li>
+        <li>Phone, tablet and PC</li>
+      </ul>
+      <a class="guide-link" href="add-to-home-screen.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg>
+        How to add an app to your home screen
+      </a>
+      <!-- Shown only in Safari on iPhone/iPad: a page opened from a link keeps Safari's bars,
+           while an app added to the home screen gets the whole screen. -->
+      <div class="hint" id="hint" hidden>
+        <p><strong>Full screen on iPhone and iPad:</strong> open an app, tap Share
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="the Share button"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+          and choose <strong>Add to Home Screen</strong>. It then starts like an app, without Safari's bars. <a href="add-to-home-screen.html">Step by step</a></p>
+        <button type="button" id="hint-close" aria-label="Close">×</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <main class="grid">
+      <a class="card c1 collection" href="https://kreaton.github.io/KidsGames/">
+        <div class="top">
+          <img class="icon" src="images/kidsgames.png" alt="" width="88" height="88" />
+          <h2>Børnenes Spil<span class="orig">KidsGames</span></h2>
+        </div>
+        <p>A collection of fourteen small, cheerful games for children – in Danish – about numbers, times tables, dice, cards, spelling, languages, telling the time and the towns of Denmark. Memory, code breaking and an easy solitaire with animals are in there too.</p>
+        <ul class="tags"><li>For children</li><li>14 games</li><li>Danish</li></ul>
+        <span class="play">See the games <span>➜</span></span>
+      </a>
+
+      <a class="card c2" href="https://kreaton.github.io/CheckYourDanish/">
+        <div class="top">
+          <img class="icon" src="images/checkyourdanish.png" alt="" width="88" height="88" />
+          <h2>Check Your Danish<span class="orig">Danish nouns</span></h2>
+        </div>
+        <p>A spelling game for English speakers practising Danish nouns. Spell the Danish word for an English noun on the built-in keyboard, then pick the gender: <em>en</em> or <em>et</em>. Score, accuracy and streak are kept in the browser.</p>
+        <ul class="tags"><li>Language</li><li>Spelling</li><li>Gender</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c3" href="https://kreaton.github.io/CheckYourLanguage/">
+        <div class="top">
+          <img class="icon" src="images/checkyourlanguage.png" alt="" width="88" height="88" />
+          <h2>Check Your Language<span class="orig">Everyday phrases</span></h2>
+        </div>
+        <p>Hear an everyday phrase in one language, work out what it means, then hear it in another. Danish, English, German, Swiss German, French, Italian, Spanish and Dutch, with recorded voices.</p>
+        <ul class="tags"><li>Language</li><li>Listening</li><li>8 languages</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c4" href="https://kreaton.github.io/CheckYourNouns/">
+        <div class="top">
+          <img class="icon" src="images/checkyournouns.png" alt="" width="88" height="88" />
+          <h2>Check Your Nouns<span class="orig">Nouns and genders</span></h2>
+        </div>
+        <p>The same spelling game as Check Your Danish, but you pick the languages to translate from and to: Danish, English, German, French, Italian, Spanish, Swedish or Norwegian – and the gender choices follow the target language.</p>
+        <ul class="tags"><li>Language</li><li>Spelling</li><li>8 languages</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c5" href="https://kreaton.github.io/CheckYourNumbers/">
+        <div class="top">
+          <img class="icon" src="images/checkyournumbers.png" alt="" width="88" height="88" />
+          <h2>Check Your Numbers<span class="orig">0–99 out loud</span></h2>
+        </div>
+        <p>Hear and say the numbers 0–99. Listen to a number and type it on the keypad, or see a number, say it out loud and reveal the answer. Danish, English, German, Swiss German, French, Italian, Spanish and Dutch.</p>
+        <ul class="tags"><li>Language</li><li>Numbers</li><li>8 languages</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c6" href="https://kreaton.github.io/ChordDirectory/">
+        <div class="top">
+          <img class="icon" src="images/chorddirectory.png" alt="" width="88" height="88" />
+          <h2>Chord Directory<span class="orig">Piano chords</span></h2>
+        </div>
+        <p>Browse, see and hear 38 chord types in every key on an on-screen piano, with correct spelling and inversions. Play them as block chords, strums or arpeggios – or press keys and find out what the chord under your fingers is called.</p>
+        <ul class="tags"><li>Music</li><li>38 chord types</li><li>Chord identifier</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c7" href="https://kreaton.github.io/Coniuga/">
+        <div class="top">
+          <img class="icon" src="images/coniuga.png" alt="" width="88" height="88" />
+          <h2>Coniuga<span class="orig">Italian verbs</span></h2>
+        </div>
+        <p>Conjugation tables for 13,000 Italian verbs: every mood and tense, compound tenses with the right auxiliary, definitions and pronunciation. Irregular forms are shown in red, and you can search by any form – <em>vado</em> finds <em>andare</em>.</p>
+        <ul class="tags"><li>Language</li><li>Verbs</li><li>Italian</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c8" href="https://kreaton.github.io/Conjugar/">
+        <div class="top">
+          <img class="icon" src="images/conjugar.png" alt="" width="88" height="88" />
+          <h2>Conjugar<span class="orig">Spanish verbs</span></h2>
+        </div>
+        <p>Conjugation tables for 9,000 Spanish verbs, with every tense explained and the irregular forms in red. Both imperfect subjunctives, the affirmative and negative imperative, and search by any form – <em>fui</em> finds <em>ir</em> and <em>ser</em>.</p>
+        <ul class="tags"><li>Language</li><li>Verbs</li><li>Spanish</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c9" href="https://kreaton.github.io/Conjuger/">
+        <div class="top">
+          <img class="icon" src="images/conjuger.png" alt="" width="88" height="88" />
+          <h2>Conjuger<span class="orig">French verbs</span></h2>
+        </div>
+        <p>Conjugation tables for 7,500 French verbs, with the irregular forms in red and every tense explained. <em>Avoir</em> or <em>être</em> chosen per verb, agreeing participles, reflexive pronouns, and search by any form – <em>puisse</em> finds <em>pouvoir</em>.</p>
+        <ul class="tags"><li>Language</li><li>Verbs</li><li>French</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c12" href="https://kreaton.github.io/DanskeVerber/">
+        <div class="top">
+          <img class="icon" src="images/danskeverber.png" alt="" width="88" height="88" />
+          <h2>DanskeVerber<span class="orig">Danish verbs</span></h2>
+        </div>
+        <p>Conjugation tables for 2,300 Danish verbs: every tense, active and both passives, with the right auxiliary, definitions and pronunciation. Irregular forms like <em>drak, drukket</em> are in red, and <em>gik</em> finds <em>gå</em>.</p>
+        <ul class="tags"><li>Language</li><li>Verbs</li><li>Danish</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c6" href="https://kreaton.github.io/StromPriser/">
+        <div class="top">
+          <img class="icon" src="images/elforecast.png" alt="" width="88" height="88" />
+          <h2>El Forecast<span class="orig">Electricity prices ahead</span></h2>
+        </div>
+        <p>Know when electricity is cheap. A bar chart of the real price of every hour for about a week ahead, with everything on the bill included, so you can plan the washing machine, the dishwasher or charging the car. In Danish.</p>
+        <ul class="tags"><li>Electricity</li><li>Prices ahead</li><li>Danish</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c13" href="https://kreaton.github.io/EnigmaSimulator/">
+        <div class="top">
+          <img class="icon" src="images/enigmasimulator.png" alt="" width="88" height="88" />
+          <h2>Enigma Simulator<span class="orig">Enigma I / M3</span></h2>
+        </div>
+        <p>A working simulation of the Wehrmacht Enigma cipher machine. Choose rotors, reflector, ring settings and plugboard cables, press a key and follow the signal letter by letter through every rotor to the reflector and back – including the famous double-step.</p>
+        <ul class="tags"><li>History</li><li>Cryptography</li><li>Simulation</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <article class="card c3 multi">
+        <div class="top">
+          <img class="icon" src="images/hikeloc.png" alt="" width="88" height="88" />
+          <h2><a class="main-link" href="https://kreaton.github.io/HikeLoc/">HikeLoc</a><span class="orig">Two-bearing fix</span></h2>
+        </div>
+        <p>Find a landmark from two compass sightings. Point the phone at a feature from two places, and HikeLoc intersects the sight lines to show where it is, how far away, and how certain – on a map, with a live direction arrow to walk or sail there.</p>
+        <ul class="tags"><li>Navigation</li><li>Hiking and sailing</li><li>Map</li></ul>
+        <div class="actions">
+          <span class="play" aria-hidden="true">Open <span>➜</span></span>
+          <a class="video" href="https://youtu.be/D-rx2vNSXdA" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>
+            Watch the video
+          </a>
+        </div>
+      </article>
+
+      <a class="card c11" href="https://kreaton.github.io/Konjugieren/">
+        <div class="top">
+          <img class="icon" src="images/konjugieren.png" alt="" width="88" height="88" />
+          <h2>Konjugieren<span class="orig">German verbs</span></h2>
+        </div>
+        <p>Conjugation tables for 9,000 German verbs, with every tense including Konjunktiv I and II, <em>haben</em> or <em>sein</em> per verb, and the strong forms in red. Search by any form – <em>ging</em> finds <em>gehen</em>, <em>rief</em> finds <em>rufen</em> and <em>anrufen</em>.</p>
+        <ul class="tags"><li>Language</li><li>Verbs</li><li>German</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c14" href="https://kreaton.github.io/MaritimeTrainer/">
+        <div class="top">
+          <img class="icon" src="images/maritimetrainer.png" alt="" width="88" height="88" />
+          <h2>Maritime Trainer<span class="orig">Flags, Morse, buoys</span></h2>
+        </div>
+        <p>Learn signal flags, Morse code, the phonetic alphabet, IALA buoyage and light characteristics – by sight, by ear and by doing. Every mark is drawn with its colours, shape, topmark and an animated light, and your progress is saved in the browser.</p>
+        <ul class="tags"><li>Sailing</li><li>Signals</li><li>Buoyage</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c10" href="https://kreaton.github.io/MidiPiano/">
+        <div class="top">
+          <img class="icon" src="images/midipiano.png" alt="" width="88" height="88" />
+          <h2>MIDI Piano<span class="orig">Sampled instruments</span></h2>
+        </div>
+        <p>A one-octave keyboard that plays 12 real sampled instruments – piano, organ, guitars, strings, flute, trumpet and more – with the mouse, touch or the computer keyboard. Hold a key to sustain the note.</p>
+        <ul class="tags"><li>Music</li><li>12 instruments</li><li>Keyboard and touch</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c7" href="https://kreaton.github.io/ShipLights/">
+        <div class="top">
+          <img class="icon" src="images/shiplights.png" alt="" width="88" height="88" />
+          <h2>Ship Lights<span class="orig">Navigation lights</span></h2>
+        </div>
+        <p>Learn ships' navigation lights the way you meet them at sea: a few coloured dots on a black night. Say what she is, which way she is going and what you do – then see the situation from above, with her light arcs, both tracks and the rule.</p>
+        <ul class="tags"><li>Sailing</li><li>Collision rules</li><li>Quiz and explore</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c4" href="https://kreaton.github.io/StromForbrug/">
+        <div class="top">
+          <img class="icon" src="images/stromforbrug.png" alt="" width="88" height="88" />
+          <h2>StromForbrug<span class="orig">Electricity used</span></h2>
+        </div>
+        <p>What did your electricity actually cost, hour by hour? Your consumption from Eloverblik, priced with everything on the bill – spot price, surcharge, grid tariffs and tax – for the past week by hour or the past month by day. In Danish.</p>
+        <ul class="tags"><li>Electricity</li><li>Consumption</li><li>Danish</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c5" href="https://kreaton.github.io/VisibleSudoku/">
+        <div class="top">
+          <img class="icon" src="images/visiblesudoku.png" alt="" width="88" height="88" />
+          <h2>VisibleSudoku<span class="orig">Sudoku, big and clear</span></h2>
+        </div>
+        <p>Sudoku for people with poor eyesight: huge bold digits, high-contrast light and dark themes, large buttons and a layout that fits an iPhone screen without scrolling. Four levels, from easy to expert.</p>
+        <ul class="tags"><li>Puzzle</li><li>Accessible</li><li>4 levels</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+
+      <a class="card c11" href="https://kreaton.github.io/WindTriangles/">
+        <div class="top">
+          <img class="icon" src="images/windtriangles.png" alt="" width="88" height="88" />
+          <h2>WindTriangles<span class="orig">Course to steer</span></h2>
+        </div>
+        <p>The compass course to steer, allowing for current, wind and leeway. Enter course, speed, current, wind, variation and deviation, and see each correction step by step, with the current and wind triangles drawn on a compass rose.</p>
+        <ul class="tags"><li>Sailing</li><li>Navigation</li><li>Calculator</li></ul>
+        <span class="play">Open <span>➜</span></span>
+      </a>
+    </main>
+
+    <footer>
+      <p>Made with love 💛 (c) 2026 Per Hejndorf</p>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var ua = navigator.userAgent;
+      // iPadOS reports itself as a Mac, so also check for touch
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+      var key = "webapps-hint-closed";
+      var closed = false;
+      try { closed = localStorage.getItem(key) === "1"; } catch (e) { }
+      if (!ios || standalone || closed) return;
+
+      var hint = document.getElementById("hint");
+      hint.hidden = false;
+      document.getElementById("hint-close").addEventListener("click", function () {
+        hint.hidden = true;
+        try { localStorage.setItem(key, "1"); } catch (e) { }
+      });
+    })();
+  </script>
+</body>
+</html>
